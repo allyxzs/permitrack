@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      # O bit executável do gradlew pode se perder no upload pela web.
+      - name: Permitir execução do wrapper
+        run: chmod +x gradlew
+
+      - name: Testes unitários
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Compilar APK de depuração
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Publicar APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: permitrack-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore
