@@ -11,3 +11,6 @@ app/build/
 *.aab
 *.jks
 *.keystore
+.kotlin/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
